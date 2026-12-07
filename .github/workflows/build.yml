@@ -10,27 +10,6 @@ permissions:
   contents: write
 
 jobs:
-  cleanup:
-    if: github.event_name == 'push' && github.event.before == 'bb8e6748f4a5e8480addb3681de1b4c0bf0ab2aa'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Remove accumulated Actions storage and run history
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          base="repos/$GITHUB_REPOSITORY/actions"
-          gh api --paginate "$base/artifacts?per_page=100" --jq '.artifacts[].id' > artifacts
-          gh api --paginate "$base/caches?per_page=100" --jq '.actions_caches[].id' > caches
-          gh api --paginate "$base/runs?per_page=100" --jq ".workflow_runs[] | select(.id < $GITHUB_RUN_ID) | .id" > runs
-          for kind in artifacts caches runs; do
-            while read -r id; do
-              gh api -X DELETE "$base/$kind/$id"
-            done < "$kind"
-          done
-
   build:
     runs-on: ubuntu-latest
     steps:
