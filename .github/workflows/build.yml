@@ -33,7 +33,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.16
-          target_commitish: ${{ github.sha }}
+          target_commitish: main
           files: app/build/outputs/apk/**/*.apk
           fail_on_unmatched_files: true
           overwrite_files: true
